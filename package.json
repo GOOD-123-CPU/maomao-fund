@@ -1,21 +1,23 @@
 {
-  "name": "nextjs_tailwind_shadcn_ts",
+  "name": "maomao-fund",
   "version": "0.2.1",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000 2>&1 | tee dev.log",
-    "build": "next build && node scripts/prepare-standalone-assets.cjs",
-    "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
+    "dev": "node tools/source-control.cjs dev",
+    "build": "node tools/source-control.cjs build",
+    "start": "node tools/source-control.cjs start",
     "lint": "eslint .",
-    "db:push": "prisma db push --accept-data-loss",
+    "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "dev:local": "node scripts/start-local.mjs",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
+    "dev:local": "node tools/source-control.cjs dev",
+    "test": "node tools/test.cjs",
     "test:api": "node --test tests/evidence-api.integration.mjs",
     "typecheck:app": "tsc --noEmit -p tsconfig.app-check.json",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit -p tsconfig.app-check.json",
+    "setup": "node tools/source-control.cjs init",
+    "smoke": "node tools/smoke.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -93,14 +95,18 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "26.6.3",
+    "@types/node": "^24.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "bun-types": "^1.3.4",
     "eslint": "^9",
     "eslint-config-next": "^16.1.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "tw-animate-css": "^1.3.5",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }

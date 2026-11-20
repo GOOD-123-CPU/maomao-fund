@@ -4,7 +4,7 @@ import {z} from 'zod';
 import {calculationContract} from './calculations.ts';
 import {buildSourcePageMap} from './source-pages.ts';
 import {resolveFilingProvider,filingModelIdentity,redactFilingCredential,type FilingModelIdentity} from './provider.ts';
-export const FILING_REQUEST_CONFIG=Object.freeze({model:'DeepSeek-V4-Flash',temperature:1,top_p:0.95,max_tokens:6000,stream:false,thinking:{type:'disabled'},response_format:{type:'json_object'},timeoutMs:120000,maxAttempts:2,retryDelayMs:2000});
+export const FILING_REQUEST_CONFIG=Object.freeze({model:'deepseek-flash',temperature:1,top_p:0.95,max_tokens:6000,stream:false,thinking:{type:'disabled'},response_format:{type:'json_object'},timeoutMs:120000,maxAttempts:2,retryDelayMs:2000});
 export type FilingMode='single_model'|'current_evidence';
 export type Attempt={number:number;startedAt:string;durationMs:number;httpStatus:number|null;usage:Record<string,unknown>|null;raw:string;error?:string;errorName?:string;finishReason?:string;request?:ReturnType<typeof buildFilingRequest>;requestSha256?:string;modelIdentity?:FilingModelIdentity};
 export type FilingModelResult={draft:Draft|null;attempts:Attempt[];request:ReturnType<typeof buildFilingRequest>;error?:string;modelIdentity?:FilingModelIdentity};

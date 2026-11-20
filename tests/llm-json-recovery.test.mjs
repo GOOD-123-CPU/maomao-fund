@@ -16,20 +16,21 @@ async function exercise(responses, mode='chatJSON') {
     res.end(JSON.stringify({choices:[{finish_reason:response.finish??'stop',message:{content:response.content,reasoning_content:response.reasoning}}]}))
   })
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-  const source=await fs.readFile(new URL('../src/lib/ai/llm.ts',import.meta.url),'utf8')
+  const sourcePath=fileURLToPath(new URL('../src/lib/ai/llm.ts',import.meta.url))
+  const source=await fs.readFile(sourcePath,'utf8')
   const script=`
     const Module=require('node:module');const ts=require('typescript');let source='';
     process.stdin.setEncoding('utf8');process.stdin.on('data',s=>source+=s);
     process.stdin.on('end',async()=>{
       const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
       const mod=new Module('actual-json-wrapper');
-      mod.require=id=>id==='z-ai-web-dev-sdk'?{create:async()=>{throw new Error('UNEXPECTED_PROVIDER_FALLBACK')}}:require(id);
+      mod.require=id=>id==='z-ai-web-dev-sdk'?{create:async()=>{throw new Error('UNEXPECTED_PROVIDER_FALLBACK')}}:require('node:module').createRequire(${JSON.stringify(sourcePath)})(id);
       mod._compile(code,'actual-json-wrapper.cjs');
-      try{process.stdout.write(JSON.stringify({value:await mod.exports.${mode}('synthetic-role','synthetic-task',3000,'mimo')}));}
+      try{process.stdout.write(JSON.stringify({value:await mod.exports.${mode}('synthetic-role','synthetic-task',10000,'deepseek')}));}
       catch(e){process.stdout.write(JSON.stringify({error:e.message}));}
     });`
   try {
-    const child=spawn(process.execPath,['-e',script],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,MIMO_API_KEY:'fake-json-test-only',MIMO_BASE_URL:`http://127.0.0.1:${server.address().port}`,MIMO_MODEL:'legacy-should-not-run',DEEPSEEK_API_KEY:'fake-json-test-only',DEEPSEEK_BASE_URL:`http://127.0.0.1:${server.address().port}`,DEEPSEEK_MODEL:'deepseek-flash'}})
+    const child=spawn(process.execPath,['-e',script],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,MIMO_API_KEY:'',MIMO_BASE_URL:`http://127.0.0.1:${server.address().port}`,MIMO_MODEL:'legacy-should-not-run',DEEPSEEK_API_KEY:'fake-json-test-only',DEEPSEEK_BASE_URL:`http://127.0.0.1:${server.address().port}`,DEEPSEEK_MODEL:'deepseek-flash'}})
     let output='',errors='';child.stdout.on('data',b=>output+=b);child.stderr.on('data',b=>errors+=b)
     const done=new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',resolve)})
     child.stdin.end(source)

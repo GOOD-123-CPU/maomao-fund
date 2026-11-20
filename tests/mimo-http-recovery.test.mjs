@@ -26,9 +26,9 @@ test('actual product retries a transient DeepSeek HTTP500 with unchanged input a
     process.stdin.on('end',async()=>{
       const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
       const mod=new Module('actual-llm-recovery');
-      mod.require=id=>id==='z-ai-web-dev-sdk'?{create:async()=>{throw new Error('UNEXPECTED_PROVIDER_FALLBACK')}}:require(id);
+      mod.require=id=>id==='z-ai-web-dev-sdk'?{create:async()=>{throw new Error('UNEXPECTED_PROVIDER_FALLBACK')}}:require('node:module').createRequire(${JSON.stringify(sourcePath)})(id);
       mod._compile(code,'actual-llm-recovery.cjs');
-      try{const value=await mod.exports.chatJSON('synthetic-role','synthetic-task',3000,'mimo');process.stdout.write(JSON.stringify(value));}
+      try{const value=await mod.exports.chatJSON('synthetic-role','synthetic-task',3000,'deepseek');process.stdout.write(JSON.stringify(value));}
       catch(e){process.stderr.write(e.message);process.exitCode=1;}
     });`
   try{

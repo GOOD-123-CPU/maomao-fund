@@ -2,16 +2,11 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import type { Metadata, Viewport } from "next";
 // V3.2：UI 正文使用系统字体栈（globals.css @theme --font-sans），不再加载 Geist Sans；
 // Geist Mono 仅保留给数据/代码（.num/.tabular），符合规范「等宽仅用于数据与代码」。
-import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/lib/i18n/provider";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Catlas - 猫眼知微，智绘全局",
@@ -51,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body
-        className={`${geistMono.variable} antialiased bg-background text-foreground`}
+        className={` antialiased bg-background text-foreground`}
       >
         {/* 涨跌配色偏好：HTML 解析阶段同步执行，首帧前生效（默认 cn=红涨绿跌 / intl=绿涨红跌），零闪烁 */}
         <script

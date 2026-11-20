@@ -23,6 +23,7 @@ const MAX_PDF_PAGES = 40
 type ZAIInstance = Awaited<ReturnType<typeof ZAI.create>>
 let zaiCached: ZAIInstance | null = null
 async function getZAI(): Promise<ZAIInstance> {
+  if (process.env.ENABLE_ZAI !== 'true') throw new Error('ZAI_NOT_CONFIGURED')
   if (!zaiCached) {
     zaiCached = (await Promise.race([
       ZAI.create(),

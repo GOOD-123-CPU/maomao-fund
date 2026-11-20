@@ -10,6 +10,7 @@ import { companyNewsSymbol, fetchCompanyNews } from '@/lib/data/company-news'
 let zaiCached: Awaited<ReturnType<typeof ZAI.create>> | null = null
 
 async function getZAI() {
+  if (process.env.ENABLE_ZAI !== 'true') throw new Error('ZAI_NOT_CONFIGURED')
   if (!zaiCached) zaiCached = await ZAI.create()
   return zaiCached
 }

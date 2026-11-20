@@ -14,7 +14,7 @@
   /* V5 Claude 风格改版：衬线展示字体（中文主标题 / 弹窗标题专用） */
   --font-serif: 'Iowan Old Style', 'Palatino', 'Noto Serif CJK SC', 'Noto Serif SC',
     'Source Han Serif SC', 'Songti SC', SimSun, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:  ui-monospace, SFMono-Regular, Menlo, monospace;
   /* V5 暖纸色新增 token：forest（品牌绿）/ accent-faint（强调淡底） */
   --color-forest: var(--forest);
   --color-accent-faint: var(--accent-faint);
@@ -585,7 +585,7 @@
 .tabular,
 .num {
   font-variant-numeric: tabular-nums;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family:  ui-monospace, monospace;
 }
 
 /* 微标签：小号大写字距标签（V3.2：元数据下限 12px，禁止 10–11px 成为主流） */

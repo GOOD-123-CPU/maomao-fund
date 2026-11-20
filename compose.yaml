@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_BIND_HOST: 0.0.0.0
+      DATABASE_URL: file:/app/db/application.db
+      FILINGS_DATA_DIR: /app/db/filing-documents
+    ports:
+      - "${PUBLISH_HOST:-127.0.0.1}:${PORT:-3000}:3000"
+    volumes:
+      - database:/app/db
+      - private:/app/.local
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3
+    stop_grace_period: 30s
+volumes:
+  database:
+  private:

@@ -19,6 +19,11 @@ function load(file) {
       const base = path.join(root, 'src', id.slice(2))
       return load(['.ts', '.tsx', '/index.ts'].map(ext => base + ext).find(p => fs.existsSync(p)))
     }
+    if (id.startsWith('.')) {
+      const base = path.resolve(path.dirname(file), id)
+      const target = ['.ts', '.tsx', '/index.ts', ''].map(ext => base + ext).find(p => fs.existsSync(p) && fs.statSync(p).isFile())
+      if (target) return load(target)
+    }
     return require(id)
   }
   mod._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: {
@@ -27,6 +32,7 @@ function load(file) {
   return mod.exports
 }
 const { OverviewTab } = load(path.join(root, 'src/components/research/overview-tab.tsx'))
+const { I18nProvider } = load(path.join(root, 'src/lib/i18n/provider.tsx'))
 const conclusion = {
   status: 'complete', summary: '经营现金流规模较大，但质量判断仍需结合现金流构成。',
   points: ['已比较同年度现金流金额。'], risks: ['净额不能等同于回款总额。'], missing: ['投资现金流明细'],
@@ -34,10 +40,10 @@ const conclusion = {
   scoreSummary: { score: 63, confidence: 36, label: '综合投资吸引力', basis: 'ai_estimate', components: [], method: '基于本轮角色评分加权。' },
 }
 function render(researchConclusion, decision = null) {
-  return renderToStaticMarkup(React.createElement(OverviewTab, { detail: {
+  return renderToStaticMarkup(React.createElement(I18nProvider, null, React.createElement(OverviewTab, { detail: {
     session: { id: 'regression', status: 'completed', query: '现金流比较', stockCode: null, stockName: '开发案例',
       meta: { audit: { researchConclusion } } }, agents: [], debates: [], decision,
-  }, onOpenDecision: () => {} }))
+  }, onOpenDecision: () => {} })))
 }
 test('completed conditional research shows its saved decision and score in overview', () => {
   const html = render(conclusion)
@@ -65,7 +71,7 @@ test('a completed record without any conclusion is not fabricated into an invest
   assert.ok(!html.includes(conclusion.summary))
 })
 test('existing formal decisions keep their original rating and position fields', () => {
-  const html = render(conclusion, { finalScore: 74, initialScore: 80, riskPenalty: 6, confidence: 60, rating: 'BUY', positionMin: 1, positionMax: 3, horizon: '中期' })
+  const html = render(conclusion, { publicationStatus: 'PUBLISHED', finalScore: 74, initialScore: 80, riskPenalty: 6, confidence: 60, rating: 'BUY', positionMin: 1, positionMax: 3, horizon: '中期' })
   assert.match(html, /BUY/)
   assert.match(html, /建议仓位/)
   assert.ok(!html.includes(conclusion.summary))

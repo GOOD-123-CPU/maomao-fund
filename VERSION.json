@@ -1,12 +1,13 @@
 {
   "name": "Catlas",
-  "packagedAt": "2026-10-27",
+  "packagedAt": "2026-11-20",
   "applicationVersion": "DeepSeekFlash-DecisionNewsFix-20261018",
   "configuredModel": "deepseek-flash",
   "changes": [
-    "补齐公开源码运行说明",
-    "空库初始化导入公开股票身份目录",
-    "整理可分发的源码、测试和模型资源"
+    "统一 Node.js 24 与 npm 锁定安装",
+    "Docker Compose 自动初始化与持久化部署",
+    "修复类型错误、测试加载与独立环境配置",
+    "提供 Qoder 交接和部署验收说明"
   ],
   "validation": {
     "regressionTests": 552,
@@ -17,5 +18,5 @@
     "isolatedDatabaseInit": "passed",
     "stockIdentities": 9840
   },
-  "scope": "源码归档与安装整理，未执行新一轮模型准确率评测"
+  "scope": "部署交付验证；未进行真实模型服务、行情准确性或比赛评测"
 }

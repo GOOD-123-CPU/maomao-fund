@@ -19,7 +19,7 @@ if (!/^\d+$/.test(port) || +port < 1024 || +port > 65535) throw new Error('Inval
 const dbUrl = process.env.DATABASE_URL || 'file:./db/application.db';
 if (!dbUrl.startsWith('file:') || dbUrl.includes('?')) throw new Error('This source launcher expects a local SQLite file: URL.');
 const dbPath = path.resolve(root, dbUrl.slice(5));
-const buildDir = process.env.NEXT_BUILD_DIR || '.next-postreview';
+const buildDir = process.env.NEXT_BUILD_DIR || '.next';
 const env = {
   ...process.env,
   DATABASE_URL: 'file:' + dbPath.replaceAll('\\', '/'),
@@ -97,6 +97,9 @@ function stageStandaloneAssets() {
 }
 if (action === 'init') {
   fs.mkdirSync(path.dirname(dbPath), {recursive: true});
+  // Prisma's schema engine can fail to create a missing SQLite file on Windows.
+  // Append mode creates only when missing and never truncates an existing DB.
+  fs.closeSync(fs.openSync(dbPath, 'a'));
   fs.mkdirSync(env.FILINGS_DATA_DIR, {recursive: true});
   cli('node_modules/prisma/build/index.js', ['generate']);
   // No --accept-data-loss: schema conflicts require the operator to decide.
@@ -110,14 +113,13 @@ if (action === 'init') {
 } else if (action === 'build') {
   env.NODE_ENV = 'production';
   cli('node_modules/next/dist/bin/next', ['build', '--webpack']);
-  stageStandaloneAssets();
   console.log('Production build completed.');
 } else if (action === 'pack-assets') {
   stageStandaloneAssets();
   console.log('Standalone static assets and PDF dependencies copied.');
 } else if (action === 'start') {
   env.NODE_ENV = 'production';
-  serve(buildDir + '/standalone/server.js');
+  serve('node_modules/next/dist/bin/next', ['start', '--hostname', env.HOSTNAME, '-p', port]);
 } else {
   console.log('node tools/source-control.cjs init|dev|build|start');
   console.log('Install locked dependencies and copy .env.example to .env before init.');

@@ -660,7 +660,7 @@ ${agentSummaries}
 ${debateSummary}
 
 ${packBlock(p)}`
-  const run = await runAgent<{ riskLevel?: string; riskPenalty?: number; topRisks?: string[] }>(
+  const run = await runAgent<{ riskLevel?: string; riskPenalty?: number; topRisks?: string[]; penaltyItems?: unknown[] }>(
     system,
     user,
     () => ({

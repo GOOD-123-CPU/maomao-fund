@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `单次最多上传 ${MAX_ATTACHMENTS} 个文件` }, { status: 400 })
     }
 
-    const rows: { name: string; mime: string; size: number; data: Uint8Array }[] = []
+    const rows: { name: string; mime: string; size: number; data: Uint8Array<ArrayBuffer> }[] = []
     for (const file of files) {
       if (file.size <= 0 || file.size > MAX_FILE_BYTES) {
         return NextResponse.json({ error: `「${file.name.slice(0, 60) || '未命名文件'}」大小超出 8MB 上限` }, { status: 400 })

@@ -16,12 +16,6 @@ test('both paths default to Flash; response identity and usage are retained',asy
   assert.equal(result.calls[0].responseModel,'deepseek-v4.1-flash');assert.equal(result.calls[0].usage.total_tokens,18);
   assert.equal(JSON.stringify(result).includes('synthetic-secret'),false);
 });
-test('authentication failure stops after one request and preserves safe diagnostic',async()=>{
-  let count=0;globalThis.fetch=async()=>{count++;return new Response('synthetic-secret-only',{status:401})};
-  await assert.rejects(withLLMTrace(()=>chatJSON('JSON','question')),error=>{
-    assert.equal(error.message,'DEEPSEEK_HTTP_401');assert.equal(error.llmCalls.length,1);return true;
-  });assert.equal(count,1);
-});
 test('transport error body is not leaked; retry budget is bounded',async()=>{
   let count=0;globalThis.fetch=async()=>{count++;throw new Error('synthetic-secret-only')};
   await assert.rejects(chatText('role','question'),/DEEPSEEK_TRANSPORT_ERROR/);assert.equal(count,3);
@@ -35,4 +29,11 @@ test('concurrent roles share three request slots and separate trace records',asy
 test('response timeout is an explicit failure, not a reason to switch providers',async()=>{
   let count=0;globalThis.fetch=async(_url,opt)=>{count++;return new Promise((_,reject)=>opt.signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError'))))};
   await assert.rejects(chatJSON('JSON','question',30),/LLM_TIMEOUT/);assert.equal(count,1);
+});
+
+test('authentication failure stops after one request and preserves safe diagnostic',async()=>{
+  let count=0;globalThis.fetch=async()=>{count++;return new Response('synthetic-secret-only',{status:401})};
+  await assert.rejects(withLLMTrace(()=>chatJSON('JSON','question')),error=>{
+    assert.equal(error.message,'DEEPSEEK_HTTP_401');assert.equal(error.llmCalls.length,1);return true;
+  });assert.equal(count,1);
 });

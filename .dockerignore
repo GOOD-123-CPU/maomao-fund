@@ -1,0 +1,22 @@
+node_modules
+.next*
+.git
+.env
+.env.*
+!.env.example
+.local
+db/*
+!db/seed
+upload
+logs
+tool-results
+*.log
+*.tsbuildinfo
+*.tar*
+*.zip
+
+# Validation output, never part of a release
+*-results*.txt
+*tests*.txt
+*validation*.txt
+prisma-debug.txt

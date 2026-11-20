@@ -382,6 +382,7 @@ export function buildDecision(input: DecisionBuildInput): Omit<DecisionDTO, 'id'
     keyLogic: input.keyLogic,
     keyRisks: input.keyRisks,
     reportMd: null,
+    reportGeneratedAt: null,
     modelStance: input.score.modelStance,
     voteStance: input.score.voteStance,
     voteWeightSum: input.score.voteWeightSum,

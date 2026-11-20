@@ -293,7 +293,7 @@ export interface SidebarInnerProps {
   onOpenQAChat: (chatId: string) => void
   onNewChat: () => void
   onOpenSearch: () => void
-  openModule: (key: 'portfolio' | 'slang') => void
+  openModule: (key: 'portfolio' | 'slang' | 'market' | 'news' | 'watchlist') => void
   onOpenSession: OpenSessionFn
   onToggleCollapse?: () => void
   onOpenSettings: () => void

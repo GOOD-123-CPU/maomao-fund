@@ -8,7 +8,7 @@ export function resolveFilingProvider(apiKeyOverride?:string):ResolvedFilingProv
   const provider=process.env.FILINGS_PROVIDER??'deepseek';
   if(provider!=='mimo'&&provider!=='deepseek')throw new Error('FILINGS_PROVIDER 仅支持 mimo 或 deepseek');
   const prefix=provider==='mimo'?'MIMO':'DEEPSEEK';
-  // 端点/模型/Key 回退默认与 BAKED_LLM 对齐（api.866646.xyz；旧官方端点已弃用）
+  // Environment configuration overrides credential-free defaults.
   const model=(process.env[`${prefix}_MODEL`]??(provider==='mimo'?BAKED_LLM.mimo.model:BAKED_LLM.deepseek.model)).trim();
   if(!model||model.length>150||/[\s\x00-\x1f]/.test(model))throw new Error(`${prefix}_MODEL 配置不合法`);
   const base=(process.env[`${prefix}_BASE_URL`]??BAKED_LLM[provider].baseUrl).trim();
@@ -18,7 +18,7 @@ export function resolveFilingProvider(apiKeyOverride?:string):ResolvedFilingProv
   const pathname=url.pathname.replace(/\/+$/,'');
   url.pathname=pathname.endsWith('/chat/completions')?pathname:pathname+'/chat/completions';
   const bakedKey=provider==='mimo'?BAKED_LLM.mimo.apiKeys[0]:BAKED_LLM.deepseek.apiKeys[0];
-  return Object.freeze({provider,model,endpoint:url.toString(),apiKey:apiKeyOverride??process.env[`${prefix}_API_KEY`]??bakedKey});
+  return Object.freeze({provider,model,endpoint:url.toString(),apiKey:apiKeyOverride??process.env[`${prefix}_API_KEY`]??bakedKey??''});
 }
 
 export function filingModelIdentity(config:ResolvedFilingProvider):FilingModelIdentity{

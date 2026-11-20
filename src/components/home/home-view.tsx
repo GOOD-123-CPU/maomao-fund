@@ -15,6 +15,7 @@ import type { AttachmentMeta } from '@/lib/attachments'
 
 interface HomeViewProps {
   /** 兼容保留（page.tsx 传入）：最近研究区块已移除，仅用于触发提示等轻量刷新 */
+  onGoArchive?: () => void
   refreshKey: number
   onSubmit: (query: string, attachments?: AttachmentMeta[]) => Promise<void> | void
   /** 兼容保留（page.tsx 传入）：历史会话统一经侧栏 / 研究档案打开 */

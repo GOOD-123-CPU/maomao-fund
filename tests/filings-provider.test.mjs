@@ -8,7 +8,7 @@ import {callFilingModel,buildFilingRequest} from '../src/lib/filings/model.ts';
 const envNames=['FILINGS_PROVIDER','MIMO_API_KEY','MIMO_BASE_URL','MIMO_MODEL','DEEPSEEK_API_KEY','DEEPSEEK_BASE_URL','DEEPSEEK_MODEL','FILINGS_RETRY_POLICY'];
 function configure(overrides={}) {
   for(const key of envNames)delete process.env[key];
-  Object.assign(process.env,{FILINGS_PROVIDER:'mimo',MIMO_API_KEY:'synthetic-mimo-only',DEEPSEEK_API_KEY:'synthetic-deepseek-only',FILINGS_RETRY_POLICY:'no_content_only'},overrides);
+  Object.assign(process.env,{FILINGS_PROVIDER:'mimo',MIMO_BASE_URL:'https://api.xiaomimimo.com/v1',MIMO_MODEL:'mimo-v2.5',MIMO_API_KEY:'synthetic-mimo-only',DEEPSEEK_API_KEY:'synthetic-deepseek-only',FILINGS_RETRY_POLICY:'no_content_only'},overrides);
 }
 globalThis.fetch=async()=>{throw new Error('REAL_NETWORK_DISABLED_BY_PROVIDER_CONTRACT_TEST');};
 const sha='a'.repeat(64),pages=[{page:188,uploadedPage:1,physicalPageDeclared:true,text:'合并资产负债表\n人民币元\n2025年12月31日 2024年12月31日\n货币资金 100 80'}];

@@ -4,7 +4,7 @@ Catlas 是一个面向个人投资者、金融专业学生和投研人员的研�
 
 我们希望解决的是一个很具体的问题：模型可以很快给出分析，但使用者仍然需要知道数字从哪里来、是不是同一年、是不是同一张报表，以及结论有没有超出资料能说明的范围。因此，这个项目既保留多角色讨论，也把来源、计算、评分调整和报告留存接在了一起。
 
-当前整理版本：2026 年 10 月 27 日。应用基于 10 月 18 日已部署的 `DeepSeekFlash-DecisionNewsFix-20261018` 版本；本次整理补齐了从空数据库启动的说明和公开股票目录初始化，没有重新训练模型或进行新的准确率评测。
+部署交接更新：2026 年 11 月 20 日。原源码整理版本：2026 年 10 月 27 日。应用基于 10 月 18 日已部署的 `DeepSeekFlash-DecisionNewsFix-20261018` 版本；本次整理补齐了从空数据库启动的说明和公开股票目录初始化，没有重新训练模型或进行新的准确率评测。
 
 ## 可以做什么
 
@@ -20,16 +20,20 @@ Catlas 是一个面向个人投资者、金融专业学生和投研人员的研�
 | 预测实验 | 使用随包提供的 LightGBM 模型和历史日线快照进行实验性预测展示 |
 | 账户 | 注册普通用户、管理员管理、会话保存和记录归属控制 |
 
+## 队友接手与部署
+
+优先阅读 [部署与交接指南](docs/DEPLOY.md)。已安装 Docker 的电脑或服务器可以复制 `.env.example` 为 `.env`，填写模型密钥后执行 `docker compose up -d --build --wait`。第一次启动自动建表、生成管理员并导入公开股票目录。Qoder 中打开的应是包含 `package.json` 的仓库根目录。
+
 ## 先运行起来
 
-需要 Node.js 24.x 和 pnpm 11。源码包不包含已安装的第三方依赖、生产构建、模型服务密钥或原开发机数据库，第一次启动需要联网安装依赖。
+需要 Node.js 24.x 和 npm（Node.js 自带）。源码包不包含已安装的第三方依赖、生产构建、模型服务密钥或原开发机数据库，第一次启动需要联网安装依赖。
 
 ### 1. 获取源码并安装依赖
 
 ```sh
 git clone https://github.com/GOOD-123-CPU/maomao-fund.git
 cd maomao-fund
-bun install
+npm ci
 ```
 
 如果使用 ZIP，完整解压后在含有 `package.json` 的目录打开终端即可，不必执行 `git clone`。
@@ -54,7 +58,7 @@ cp .env.example .env
 DATABASE_URL=file:./db/application.db
 FILINGS_DATA_DIR=./db/filing-documents
 PORT=3000
-APP_ORIGIN=http://127.0.0.1:3000
+APP_ORIGIN=http://localhost:3000
 APP_BIND_HOST=127.0.0.1
 NEXT_TELEMETRY_DISABLED=1
 FILINGS_PROVIDER=deepseek
@@ -91,7 +95,7 @@ node tools/source-control.cjs build
 node tools/source-control.cjs start
 ```
 
-生产构建默认写入 `.next-postreview`，启动器会复制静态资源和 PDF 解析所需依赖。源码里保留的原始 `pnpm start` 含有早期 Bun/Unix 写法，Windows 上请使用上面的交付启动器。
+生产构建写入 `.next`，使用统一的 Node.js 启动器。也可以使用 `npm run setup`、`npm run dev`、`npm run build`、`npm start`。
 
 本地默认只监听 `127.0.0.1`。换端口时同时修改 `PORT` 和 `APP_ORIGIN`；部署到实际域名时，`APP_ORIGIN` 也应填写对应的完整网址。项目没有预置固定公网服务，临时隧道地址是否可用取决于运行它的主机。
 
@@ -151,11 +155,11 @@ node tools/source-control.cjs start
 ## 检查与排错
 
 ```sh
-pnpm test
-pnpm run typecheck:app
+npm test
+npm run typecheck:app
 ```
 
-本次整理重新运行了 552 项自动回归测试。它们用于检查程序规则与交互契约，不代表 552 道金融问题都回答正确，也不代表当前模型的独立准确率。比赛历史评测与本版模型、工作流不同，不能把历史数字直接当成本版能力。
+本次交付在 Linux 容器内执行了 552 项自动回归测试，全部通过。验证范围见 [验收记录](docs/VALIDATION.md)，后续提交由 GitHub Actions 的 Deployment check 继续检查。它们用于检查程序规则与交互契约，不代表 552 道金融问题都回答正确，也不代表当前模型的独立准确率。比赛历史评测与本版模型、工作流不同，不能把历史数字直接当成本版能力。
 
 | 遇到的问题 | 先检查什么 |
 | --- | --- |

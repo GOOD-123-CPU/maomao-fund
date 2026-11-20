@@ -30,3 +30,13 @@ tool-results/
 *.key
 .zscripts/
 agent-ctx/
+
+# Local verification and obsolete lockfile
+.validation/
+bun.lock
+
+# Validation output, never part of a release
+*-results*.txt
+*tests*.txt
+*validation*.txt
+prisma-debug.txt

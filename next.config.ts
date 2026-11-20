@@ -28,7 +28,8 @@ const nextConfig: NextConfig = {
   },
   /* config options here */
   typescript: {
-    ignoreBuildErrors: true,
+    tsconfigPath: 'tsconfig.app-check.json',
+    ignoreBuildErrors: false,
   },
   reactStrictMode: false,
 };

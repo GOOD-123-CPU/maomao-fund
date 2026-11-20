@@ -142,7 +142,7 @@ export function extractJSON<T>(raw:string):T {
 function channelAvailable(p:LLMProvider):boolean {
   if(p==='deepseek')return Boolean(process.env.DEEPSEEK_API_KEY?.trim()||BAKED_LLM.deepseek.apiKeys.length)
   if(p==='mimo')return Boolean(process.env.MIMO_API_KEY?.trim()||BAKED_LLM.mimo.apiKeys.length)
-  return true // zai：SDK 内建沙盒鉴权，始终可用
+  return process.env.ENABLE_ZAI === 'true' // Optional sandbox integration.
 }
 const CHANNEL_PRIORITY:LLMProvider[]=['deepseek','zai','mimo']
 /** 主通道优先，其后按 PRIORITY 顺序追加可用备援通道（含熔断过滤） */
@@ -267,6 +267,7 @@ async function callDeepseek(system:string,user:string,timeoutMs:number,json:bool
 type ZAIInstance=Awaited<ReturnType<typeof ZAI.create>>
 let zaiCached:ZAIInstance|null=null
 async function getZAI():Promise<ZAIInstance> {
+  if (process.env.ENABLE_ZAI !== 'true') throw new Error('ZAI_NOT_CONFIGURED')
   if(!zaiCached) {
     // 防挂起：SDK create() 无内建超时（网络/限流异常时会永久挂起，曾拖死整条 pipeline），
     // 强制 15s 超时；失败不缓存，交由 failover 链处理

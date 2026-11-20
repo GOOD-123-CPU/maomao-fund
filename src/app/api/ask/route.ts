@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     const model = resolveModel(prefs.modelId)
     const llmPrefs: ModelPrefs = {
       channel: model.channel,
-      apiModel: model.apiModel,
+      apiModel: model.apiModel ?? '',
       thinking: prefs.thinking && model.thinkingSupported,
       intensity: prefs.intensity,
       ...(model.maxEffort ? { maxEffort: model.maxEffort } : {}),

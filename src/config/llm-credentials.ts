@@ -2,12 +2,12 @@
 export const BAKED_LLM = {
   deepseek: {
     apiKeys: [] as string[],
-    model: 'DeepSeek-V4-Flash',
-    baseUrl: 'https://api.866646.xyz/v1',
+    model: 'deepseek-flash',
+    baseUrl: 'https://api.deepseek.com',
   },
   mimo: {
     apiKeys: [] as string[],
-    model: 'deepseek-v3.2',
-    baseUrl: 'https://api.866646.xyz/v1',
+    model: 'deepseek-flash',
+    baseUrl: 'https://api.deepseek.com',
   },
 } as const

@@ -1,0 +1,11 @@
+'use strict';
+const {spawnSync, spawn} = require('node:child_process');
+const path = require('node:path');
+process.chdir(path.resolve(__dirname, '..'));
+const init = spawnSync(process.execPath, ['tools/source-control.cjs', 'init'], {stdio: 'inherit', windowsHide: true});
+if (init.error) throw init.error;
+if (init.status !== 0) process.exit(init.status || 1);
+const server = spawn(process.execPath, ['tools/source-control.cjs', 'start'], {stdio: 'inherit', windowsHide: true});
+server.on('error', error => { console.error(error); process.exitCode = 1; });
+server.on('exit', code => { process.exitCode = code || 0; });
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill(signal));
