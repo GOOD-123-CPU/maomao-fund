@@ -1,0 +1,30 @@
+export type FilingProvider='mimo'|'deepseek';
+export type FilingModelIdentity={provider:FilingProvider;requestedModel:string;responseModel:string;endpoint:string};
+type ResolvedFilingProvider=Readonly<{provider:FilingProvider;model:string;endpoint:string;apiKey:string}>;
+import {BAKED_LLM} from '@/config/llm-credentials';
+
+/** Resolve once per run. Credentials never belong in persisted model identity. */
+export function resolveFilingProvider(apiKeyOverride?:string):ResolvedFilingProvider{
+  const provider=process.env.FILINGS_PROVIDER??'deepseek';
+  if(provider!=='mimo'&&provider!=='deepseek')throw new Error('FILINGS_PROVIDER 仅支持 mimo 或 deepseek');
+  const prefix=provider==='mimo'?'MIMO':'DEEPSEEK';
+  // 端点/模型/Key 回退默认与 BAKED_LLM 对齐（api.866646.xyz；旧官方端点已弃用）
+  const model=(process.env[`${prefix}_MODEL`]??(provider==='mimo'?BAKED_LLM.mimo.model:BAKED_LLM.deepseek.model)).trim();
+  if(!model||model.length>150||/[\s\x00-\x1f]/.test(model))throw new Error(`${prefix}_MODEL 配置不合法`);
+  const base=(process.env[`${prefix}_BASE_URL`]??BAKED_LLM[provider].baseUrl).trim();
+  let url:URL;
+  try{url=new URL(base);}catch{throw new Error(`${prefix}_BASE_URL 配置不合法`);}
+  if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.search||url.hash)throw new Error(`${prefix}_BASE_URL 必须是无凭证、查询参数或片段的 HTTP(S) 地址`);
+  const pathname=url.pathname.replace(/\/+$/,'');
+  url.pathname=pathname.endsWith('/chat/completions')?pathname:pathname+'/chat/completions';
+  const bakedKey=provider==='mimo'?BAKED_LLM.mimo.apiKeys[0]:BAKED_LLM.deepseek.apiKeys[0];
+  return Object.freeze({provider,model,endpoint:url.toString(),apiKey:apiKeyOverride??process.env[`${prefix}_API_KEY`]??bakedKey});
+}
+
+export function filingModelIdentity(config:ResolvedFilingProvider):FilingModelIdentity{
+  return {provider:config.provider,requestedModel:config.model,responseModel:'unknown',endpoint:config.endpoint};
+}
+
+export function redactFilingCredential(text:string,apiKey:string):string{
+  return apiKey?text.replaceAll(apiKey,'[REDACTED]'):text;
+}

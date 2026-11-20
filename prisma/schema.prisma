@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== 投委会研究 ====================
+
+model ResearchSession {
+  ownerId String?
+  @@index([ownerId])
+  id              String   @id @default(cuid())
+  query           String
+  intent          String   @default("single") // single | comparison
+  groupId         String?
+  orderIndex      Int      @default(0) // 对比模式中的位次（0=第一个标的, 1=第二个）
+  stockCode       String?
+  stockName       String?
+  outputLang      String? // 研究输出语言（BCP47 tag，§8.4 任务参数记录；空 = 界面语言）
+  market          String? // SH | SZ | HK | UNKNOWN
+  status          String   @default("queued") // queued|planning|collecting|analyzing|debating|risk_review|voting|decision|report|completed|failed
+  currentStepLabel String?
+  progress        Int      @default(0)
+  error           String?
+  meta            String? // JSON: PlanMeta + collected data (news etc.)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  agents          AgentAnalysis[]
+  debates         DebateMessage[]
+  decision        FinalDecision?
+
+  @@index([groupId])
+  @@index([createdAt])
+}
+
+model AgentAnalysis {
+  id         String   @id @default(cuid())
+  sessionId  String
+  session    ResearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  agentKey   String // fundamental|industry|macro|quant|sentiment|risk|bull|bear|conflict|cio
+  agentName  String
+  score      Int?
+  vote       String? // BUY | HOLD | SELL
+  confidence Int?
+  summary    String?
+  highlights String? // JSON string[]
+  concerns   String? // JSON string[]
+  evidence   String? // JSON EvidenceItem[]
+  details    String? // JSON full structured output
+  durationMs Int?
+  createdAt  DateTime @default(now())
+
+  @@index([sessionId])
+}
+
+model DebateMessage {
+  id          String   @id @default(cuid())
+  sessionId   String
+  session     ResearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  round       Int      @default(1)
+  phase       String // opening | rebuttal | conflict | risk | closing
+  speakerKey  String
+  speakerName String
+  stance      String // bull | bear | neutral | risk
+  content     String
+  structuredJson String? // JSON DebateStructured：新增证据/被推翻/被接受/未解决争议/观点更新
+  createdAt   DateTime @default(now())
+
+  @@index([sessionId])
+}
+
+model FinalDecision {
+  id           String   @id @default(cuid())
+  sessionId    String   @unique
+  session      ResearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  initialScore Int
+  riskPenalty  Int      @default(0)
+  finalScore   Int
+  rating       String // STRONG BUY | BUY | HOLD | SELL | STRONG SELL
+  confidence   Int
+  positionMin  Float
+  positionMax  Float
+  horizon      String
+  riskLevel    String   @default("Medium") // Low | Medium | High | Very High
+  voteSummary  String? // JSON {agentKey,agentName,vote,weight}[]（仅有效票，向后兼容）
+  thesis       String? // JSON ThesisNode[]
+  keyLogic     String? // JSON string[]
+  keyRisks     String? // JSON string[]
+  reportMd     String?
+  // ---- 决策可解释性（对账/门禁/血缘）----
+  modelStance  String? // 模型评分建议：initialScore 对应的评级（风控覆盖前）
+  voteStance   String? // 委员会表决方向：有效票加权多数 BUY|HOLD|SELL
+  voteWeightSum Float  @default(0) // 已投票名义权重合计 0-1（缺席部分=未投/弃权）
+  decisionOrigin String @default("MODEL") // MODEL=评分公式生成 | RISK_OVERRIDE=风控规则降级
+  overrideReason String? // 覆盖规则与理由（decisionOrigin 非 MODEL 时必填）
+  riskOverrideJson String? // JSON RiskOverrideRecord：覆盖发生前后评级/分数/规则
+  publicationStatus String @default("PUBLISHED") // PUBLISHED=通过门禁 | REVIEW_REQUIRED=待复核（仅模型倾向）
+  publicationGapsJson String? // JSON PublicationGap[]：证据缺口清单
+  voteLedgerJson String? // JSON VoteLedgerRow[]：全席位表决账本（含弃权/缺席，权重可对账至100%）
+  dimensionBreakdownJson String? // JSON DimensionBreakdownRow[]：评分拆解（原始分/权重/贡献/证据状态）
+  confidenceBasisJson String? // JSON ConfidenceBasis：置信度定义与构成拆解
+  instructionJson String? // JSON DecisionInstruction：观点与执行指令分离
+  riskPenaltyItemsJson String? // JSON RiskPenaltyItem[]：风险扣分分项拆解（分项合计对账至总扣分）
+  asOf         String? // research_as_of：研究时点（证据采集截止，全链路统一时钟）
+  snapshotId   String? // snapshot_id：数据快照编号（= runId，可复现）
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt // 报告写入时间（FinalDecision 最后一次更新 = reportMd 落库时刻）
+}
+
+model ComparisonResult {
+  ownerId String?
+  @@index([ownerId])
+  id        String   @id @default(cuid())
+  groupId   String   @unique
+  result    String // JSON ComparisonVerdict
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==================== 自选与组合 ====================
+
+model WatchlistItem {
+  ownerId String?
+  @@index([ownerId])
+  id        String   @id @default(cuid())
+  stockCode String
+  stockName String
+  aiScore   Int
+  rating    String
+  riskLevel String
+  summary   String?
+  sessionId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([ownerId, stockCode])
+}
+
+model PortfolioAnalysis {
+  ownerId String?
+  @@index([ownerId])
+  id        String   @id @default(cuid())
+  input     String // JSON holdings
+  result    String // JSON PortfolioResult
+  createdAt DateTime @default(now())
+}
+
+// ==================== 附件上传（Composer「+」添加照片和文件） ====================
+
+// 用户在输入框通过「+」附加的照片/资料：研究流水线与普通问答消费其内容
+// （图片 → 视觉模型转写；PDF → 文本层抽取；纯文本 → UTF-8 解码），
+// 元数据（不含字节）随会话 meta 持久化以便追溯。
+model UploadedFile {
+  id        String   @id @default(cuid())
+  ownerId   String
+  name      String // 原始文件名（仅展示用，不参与路径拼接）
+  mime      String // 存储时的 Content-Type（白名单校验后写入）
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([ownerId, createdAt])
+}
+
+// ==================== 全球热门标的快照库（A股/港股/美股 各 1000） ====================
+
+// 身份注册表：代码/名称/行业来自 LLM 候选 + 腾讯/雅虎行情源逐一验证（无效代码剔除、名称以行情源为准）。
+// 研究时点的实时价格/估值由行情层运行时拉取，本表不存价格，保证 0 幻觉。
+model StockUniverse {
+  code      String   @id // A股 6位 / 港股 5位 / 美股 ticker
+  name      String // 行情源权威名称
+  market    String // SH | SZ | BJ | HK | US
+  industry  String?
+  verified  Boolean  @default(true) // 行情源验证通过
+  source    String   @default("tencent") // tencent | yahoo
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([market])
+  @@index([name])
+}
+
+// SQL authentication: passwords and session cookies are never stored in plaintext.
+model User {
+  id String @id @default(cuid())
+  username String @unique
+  displayName String
+  passwordHash String
+  role String @default("USER")
+  disabled Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions AuthSession[]
+}
+model AuthSession {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([expiresAt])
+  @@index([userId])
+}
+model AuthThrottle {
+  key String @id
+  windowStart DateTime
+  attempts Int @default(0)
+}

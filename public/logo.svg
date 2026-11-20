@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catlas · brand mark (V4 "Cat-ear Atlas globe")
+     Brand gradient rounded square + white globe ring (Atlas) + cat ears (Cat)
+     + equator/meridian + north star. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="catlas-bg" x1="6" y1="4" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C1795C"/>
+      <stop offset="1" stop-color="#94503A"/>
+    </linearGradient>
+    <linearGradient id="catlas-sheen" x1="24" y1="2" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="45" height="45" rx="13.5" fill="url(#catlas-bg)"/>
+  <rect x="1.5" y="1.5" width="45" height="45" rx="13.5" fill="url(#catlas-sheen)"/>
+  <rect x="2.25" y="2.25" width="43.5" height="43.5" rx="12.75" fill="none" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1"/>
+  <circle cx="24" cy="26.8" r="10.6" fill="none" stroke="#ffffff" stroke-width="4.6"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.92">
+    <path d="M 13.6 26.8 H 34.4"/>
+    <ellipse cx="24" cy="26.8" rx="5" ry="10.6"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 13.4 22.2 L 15 11.2 L 22.8 16.4"/>
+    <path d="M 34.6 22.2 L 33 11.2 L 25.2 16.4"/>
+  </g>
+  <path d="M 39.4 6.4 C 39.8 7.9 40.3 8.4 41.8 8.8 C 40.3 9.2 39.8 9.7 39.4 11.2 C 39 9.7 38.5 9.2 37 8.8 C 38.5 8.4 39 7.9 39.4 6.4 Z" fill="#ffffff" opacity="0.92"/>
+</svg>

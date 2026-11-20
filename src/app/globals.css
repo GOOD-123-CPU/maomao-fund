@@ -1,0 +1,918 @@
+@import "tailwindcss" source(none);
+@source "../";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* V3.2：系统字体栈优先（Inter/system-ui/PingFang SC/微软雅黑）；
+     等宽仅用于数据与代码（.num/.tabular → Geist Mono），不强制 UI 使用等宽 */
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  /* V5 Claude 风格改版：衬线展示字体（中文主标题 / 弹窗标题专用） */
+  --font-serif: 'Iowan Old Style', 'Palatino', 'Noto Serif CJK SC', 'Noto Serif SC',
+    'Source Han Serif SC', 'Songti SC', SimSun, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* V5 暖纸色新增 token：forest（品牌绿）/ accent-faint（强调淡底） */
+  --color-forest: var(--forest);
+  --color-accent-faint: var(--accent-faint);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  /* semantic finance colors */
+  --color-bull: var(--bull);
+  --color-bear: var(--bear);
+  --color-hold: var(--hold);
+  --color-gold: var(--gold);
+  --color-risk: var(--risk);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  /* evidence verification state colors（V3：证据状态独立语义域） */
+  --color-verified: var(--verified);
+  --color-pending: var(--pending);
+  --color-rejected: var(--rejected);
+  /* 正文次级文本（textSecondary：比 foreground 沉一档、比 muted-foreground 亮一档） */
+  --color-tsec: var(--tsec);
+  /* 次级元数据（V3.2：标签、时间戳等非关键信息专用第四档） */
+  --color-subtle: var(--subtle);
+}
+
+/* ============================================================
+   Catlas V5 — 暖纸研究空间（Claude 风格启发改版）
+   暖白纸张底 + 陶土强调色 + 衬线中文标题；60-30-10 灰度层次，
+   accent 仅用于主动作/选中/链接。浅色为独立 token（非反相）。
+   语义分域保留：bull/bear（涨跌方向，随 data-updown 翻转）/
+   success·verified（证据核验）/ pending·hold（待复核）/
+   rejected·danger（核验拒绝）—— 状态与方向两套语义永不混用。
+   ============================================================ */
+
+:root {
+  --radius: 0.75rem;
+  /* V7 品牌标识色（BrandMark 渐变双端；随 data-skin 换色，默认陶土） */
+  --brand-a: #c1795c;
+  --brand-b: #94503a;
+  /* V6 Catlas V2 设计包对齐：浅色 = 暖纸色（原型 tokens：bg/side/paper/surface/surface2/text/muted/faint/line/accent） */
+  --background: #f8f6f2;
+  --foreground: #2b2926;
+  --tsec: #58534e;
+  --card: #fffdfa;
+  --card-foreground: #2b2926;
+  --popover: #fffdfa;
+  --popover-foreground: #2b2926;
+  --primary: #b7674c;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f3ee;
+  --secondary-foreground: #58534e;
+  --muted: #f7f3ee;
+  --muted-foreground: #7c756e;
+  --accent: #f1ece6;
+  --accent-foreground: #2b2926;
+  --destructive: #b5484b;
+  --border: #e9e2da;
+  --input: #dcd6cd;
+  /* 焦点环：陶土色微透明感（原型 focus outline rgba(183,103,76,.65) 淡化档） */
+  --focus-ring: #d0957c;
+  --ring: var(--focus-ring);
+  --chart-1: #b7674c;
+  --chart-2: #537160;
+  --chart-3: #996514;
+  --chart-4: #4d7f8e;
+  --chart-5: #7c756e;
+  --sidebar: #f2eee8;
+  --sidebar-foreground: #2b2926;
+  --sidebar-primary: #b7674c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1ece6;
+  --sidebar-accent-foreground: #2b2926;
+  --sidebar-border: #e9e2da;
+  --sidebar-ring: var(--focus-ring);
+  /* V5 新增：品牌绿（eyebrow/专业性强调）与强调色淡底（选中态/品牌图标底） */
+  --forest: #537160;
+  --accent-faint: #f5e6dd;
+  /* ============================================================
+     语义色系统（涨跌配色 · 用户偏好可切换）
+     - 方向域 bull/bear：仅用于数值涨跌、K 线、多空观点 —— 跟随 <html data-updown> 翻转
+     - 状态域 success/danger：仅用于成功/失败等状态语义 —— 永不随涨跌偏好翻转
+     - 默认 cn = 红涨绿跌（A 股心智）；intl = 绿涨红跌（国际惯例，Header 可切换并持久化）
+     - 方向永不只靠颜色：所有涨跌数值必须带 +/- 符号或 ▲▼ 方向标（WCAG 1.4.1）
+     ============================================================ */
+  /* 次级元数据（第四档：仅用于非关键信息，比 muted 更沉；暖纸色= faint） */
+  --subtle: #aaa096;
+  /* 基础色相（固定值；亮暗主题各调一档）——森林绿与陶土红，与暖纸底同源 */
+  --hue-green: #497c5d;
+  --hue-red: #b5484b;
+  /* 方向域：默认红涨绿跌（cn） */
+  --bull: var(--hue-red);
+  --bear: var(--hue-green);
+  /* 状态域：固定 绿=成功 / 红=失败（与涨跌方向解耦） */
+  --success: var(--hue-green);
+  --danger: var(--hue-red);
+  /* 证据核验状态域：已核验 / 待复核·缺资料 / 引用拒绝 */
+  --verified: #497c5d;
+  --pending: #96723c;
+  --rejected: #b5484b;
+  /* hold（观望/待复核）与 gold（仪式强调）保持可区分：hold 即 pending 基准，gold 为更深的青铜 */
+  --hold: #96723c;
+  --gold: #7e6420;
+  --risk: #b5484b;
+  /* 面板层（扁平 1px 边框卡片，默认无阴影） */
+  --panel: #fffdfa;
+  --panel-2: #f7f3ee;
+  /* 彩色底 chip 前景：浅色主题下 chip 底为浅色调，前景用主题深色 */
+  --on-tone: #fffefd;
+  /* 弹层专用轻微投影（层级区分）；卡片默认无阴影 */
+  --glow: 0 3px 9px rgb(50 40 30 / 5%), 0 18px 45px -12px rgb(50 40 30 / 14%);
+}
+
+.dark {
+  /* V7 品牌标识色（暗色档） */
+  --brand-a: #cd8064;
+  --brand-b: #9d5a42;
+  /* V6 Catlas V2 设计包对齐：暗色 tokens（bg #25231F / side #201E1B / paper #2F2B27 / surface #38332E / surface2 #403A34 / line #48413A / accent #DB8E70） */
+  --background: #25231f;
+  --foreground: #eee9e1;
+  --tsec: #d2cbc0;
+  --card: #2f2b27;
+  --card-foreground: #eee9e1;
+  --popover: #38332e;
+  --popover-foreground: #eee9e1;
+  --secondary: #38332e;
+  --secondary-foreground: #d2cbc0;
+  --muted: #38332e;
+  --muted-foreground: #bbb1a7;
+  --accent: #403a34;
+  --accent-foreground: #eee9e1;
+  --destructive: #ff8588;
+  --border: #48413a;
+  --input: #5b544b;
+  /* 焦点环：亮陶土（原型 accent2 #E9A184） */
+  --focus-ring: #e9a184;
+  --ring: var(--focus-ring);
+  --chart-1: #db8e70;
+  --chart-2: #9ec5a5;
+  --chart-3: #e2bc7d;
+  --chart-4: #7fa8b5;
+  --chart-5: #bbb1a7;
+  /* V2 特征：暗色侧栏比主背景更深一档（#201E1B） */
+  --sidebar: #201e1b;
+  --sidebar-foreground: #eee9e1;
+  --sidebar-primary: #db8e70;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #38332e;
+  --sidebar-accent-foreground: #eee9e1;
+  --sidebar-border: #3a352f;
+  --sidebar-ring: var(--focus-ring);
+  --forest: #9ec5a5;
+  --accent-faint: #4b352c;
+  --hue-green: #9ec5a5;
+  --hue-red: #ff8588;
+  --verified: #9ec5a5;
+  --pending: #e2bc7d;
+  --rejected: #ff8588;
+  --hold: #e2bc7d;
+  --gold: #e2bc7d;
+  --risk: #ff9d94;
+  --subtle: #91867c;
+  --panel: #2f2b27;
+  --panel-2: #38332e;
+  --on-tone: #201d19;
+  --glow: 0 3px 9px rgb(0 0 0 / 22%), 0 18px 45px -12px rgb(0 0 0 / 38%);
+}
+
+/* 涨跌偏好覆盖：国际惯例（绿涨红跌）。
+   置于 .dark 之后 —— 同特异性后者胜出；bull/bear 通过 var() 间接引用当前主题色相，亮暗两态均正确解析 */
+[data-updown='intl'] {
+  --bull: var(--hue-green);
+  --bear: var(--hue-red);
+}
+
+/* ============================================================
+   V7 配色方案（settings 外观页切换，持久化 mm.skin，<html data-skin>）
+   - 不设 data-skin 或设为 claude = 暖纸陶土（默认，上文 token）
+   - chatgpt  = 纯白/炭黑中性底 + ChatGPT 青绿主色（#0FA47F）
+   - deepseek = 冷灰蓝底 + DeepSeek 品牌蓝主色（#4D6BFE）
+   每套方案完整覆盖亮/暗两态全部色板 token；语义域（涨跌/状态/核验）
+   仅替换色相基准 --hue-green/--hue-red，方向翻转机制不变。
+   亮色覆盖在前，暗色覆盖在后（同特异性后者胜出）。
+   ============================================================ */
+
+/* ---------- ChatGPT 配色 · 浅色 ---------- */
+:root[data-skin='chatgpt'] {
+  --brand-a: #19bd8f;
+  --brand-b: #0e8a68;
+  --background: #ffffff;
+  --foreground: #0d0d0d;
+  --tsec: #44464a;
+  --card: #ffffff;
+  --card-foreground: #0d0d0d;
+  --popover: #ffffff;
+  --popover-foreground: #0d0d0d;
+  --primary: #0fa47f;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #3a3c3f;
+  --muted: #f4f4f4;
+  --muted-foreground: #8a8d90;
+  --accent: #ececec;
+  --accent-foreground: #0d0d0d;
+  --destructive: #dc2626;
+  --border: #e5e5e5;
+  --input: #d6d6d6;
+  --focus-ring: #63c9ab;
+  --ring: var(--focus-ring);
+  --chart-1: #0fa47f;
+  --chart-2: #5f6b7a;
+  --chart-3: #d99a2b;
+  --chart-4: #4b8fbe;
+  --chart-5: #8a8d90;
+  --sidebar: #f9f9f9;
+  --sidebar-foreground: #0d0d0d;
+  --sidebar-primary: #0fa47f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ececec;
+  --sidebar-accent-foreground: #0d0d0d;
+  --sidebar-border: #e8e8e8;
+  --sidebar-ring: var(--focus-ring);
+  --forest: #0c8a68;
+  --accent-faint: #e2f4ee;
+  --subtle: #b0b3b6;
+  --hue-green: #189d72;
+  --hue-red: #dc3d43;
+  --verified: #189d72;
+  --pending: #a87a1e;
+  --rejected: #dc3d43;
+  --hold: #a87a1e;
+  --gold: #8a6d1c;
+  --risk: #dc3d43;
+  --panel: #ffffff;
+  --panel-2: #f4f4f4;
+  --on-tone: #ffffff;
+  --glow: 0 3px 9px rgb(0 0 0 / 5%), 0 18px 45px -12px rgb(0 0 0 / 14%);
+}
+
+/* ---------- DeepSeek 配色 · 浅色 ---------- */
+:root[data-skin='deepseek'] {
+  --brand-a: #5c7cfe;
+  --brand-b: #3c5cf0;
+  --background: #f7f8fc;
+  --foreground: #222327;
+  --tsec: #4d5058;
+  --card: #ffffff;
+  --card-foreground: #222327;
+  --popover: #ffffff;
+  --popover-foreground: #222327;
+  --primary: #4d6bfe;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3fb;
+  --secondary-foreground: #4d5058;
+  --muted: #f1f3fb;
+  --muted-foreground: #7f8390;
+  --accent: #ecf0fe;
+  --accent-foreground: #222327;
+  --destructive: #e0343c;
+  --border: #e4e7f2;
+  --input: #d3d7e6;
+  --focus-ring: #96aafc;
+  --ring: var(--focus-ring);
+  --chart-1: #4d6bfe;
+  --chart-2: #35a05f;
+  --chart-3: #dfa32c;
+  --chart-4: #7a5af5;
+  --chart-5: #7f8390;
+  --sidebar: #f0f2fa;
+  --sidebar-foreground: #222327;
+  --sidebar-primary: #4d6bfe;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8ecfa;
+  --sidebar-accent-foreground: #222327;
+  --sidebar-border: #e2e5f0;
+  --sidebar-ring: var(--focus-ring);
+  --forest: #4062e0;
+  --accent-faint: #e3eaff;
+  --subtle: #a8acbd;
+  --hue-green: #2f9e5c;
+  --hue-red: #e0343c;
+  --verified: #2f9e5c;
+  --pending: #ad7a1f;
+  --rejected: #e0343c;
+  --hold: #ad7a1f;
+  --gold: #8f6b1d;
+  --risk: #e0343c;
+  --panel: #ffffff;
+  --panel-2: #f1f3fb;
+  --on-tone: #ffffff;
+  --glow: 0 3px 9px rgb(15 23 42 / 5%), 0 18px 45px -12px rgb(15 23 42 / 14%);
+}
+
+/* ---------- ChatGPT 配色 · 深色（置于浅色之后，双匹配时胜出） ---------- */
+.dark[data-skin='chatgpt'] {
+  --brand-a: #21c99b;
+  --brand-b: #0f8f6d;
+  --background: #212121;
+  --foreground: #ececec;
+  --tsec: #d5d5d5;
+  --card: #2f2f2f;
+  --card-foreground: #ececec;
+  --popover: #2f2f2f;
+  --popover-foreground: #ececec;
+  --primary: #14b88c;
+  --primary-foreground: #ffffff;
+  --secondary: #2f2f2f;
+  --secondary-foreground: #d5d5d5;
+  --muted: #2f2f2f;
+  --muted-foreground: #a0a0a0;
+  --accent: #3a3a3a;
+  --accent-foreground: #ececec;
+  --destructive: #ff7b72;
+  --border: #3a3a3a;
+  --input: #4d4d4d;
+  --focus-ring: #3ecfa6;
+  --ring: var(--focus-ring);
+  --chart-1: #14b88c;
+  --chart-2: #8fa0b3;
+  --chart-3: #e0b568;
+  --chart-4: #6aa5cb;
+  --chart-5: #a0a0a0;
+  --sidebar: #171717;
+  --sidebar-foreground: #ececec;
+  --sidebar-primary: #14b88c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2a2a2a;
+  --sidebar-accent-foreground: #ececec;
+  --sidebar-border: #2e2e2e;
+  --sidebar-ring: var(--focus-ring);
+  --forest: #5fd0a8;
+  --accent-faint: #23443b;
+  --subtle: #8a8a8a;
+  --hue-green: #5ec9a2;
+  --hue-red: #ff8a80;
+  --verified: #5ec9a2;
+  --pending: #e0b568;
+  --rejected: #ff8a80;
+  --hold: #e0b568;
+  --gold: #e0b568;
+  --risk: #ff9d94;
+  --panel: #2f2f2f;
+  --panel-2: #282828;
+  --on-tone: #06251c;
+  --glow: 0 3px 9px rgb(0 0 0 / 24%), 0 18px 45px -12px rgb(0 0 0 / 40%);
+}
+
+/* ---------- DeepSeek 配色 · 深色 ---------- */
+.dark[data-skin='deepseek'] {
+  --brand-a: #6e86ff;
+  --brand-b: #4257d6;
+  --background: #26282c;
+  --foreground: #e9eaf0;
+  --tsec: #ccd0da;
+  --card: #2e3036;
+  --card-foreground: #e9eaf0;
+  --popover: #2e3036;
+  --popover-foreground: #e9eaf0;
+  --primary: #6e86ff;
+  --primary-foreground: #ffffff;
+  --secondary: #2e3036;
+  --secondary-foreground: #ccd0da;
+  --muted: #2e3036;
+  --muted-foreground: #9aa0ad;
+  --accent: #3a3d45;
+  --accent-foreground: #e9eaf0;
+  --destructive: #ff7b75;
+  --border: #3d4048;
+  --input: #4f535d;
+  --focus-ring: #8494ff;
+  --ring: var(--focus-ring);
+  --chart-1: #6e86ff;
+  --chart-2: #67c98a;
+  --chart-3: #e2bc7d;
+  --chart-4: #8ab4f8;
+  --chart-5: #9aa0ad;
+  --sidebar: #1f2126;
+  --sidebar-foreground: #e9eaf0;
+  --sidebar-primary: #6e86ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2e3036;
+  --sidebar-accent-foreground: #e9eaf0;
+  --sidebar-border: #32353c;
+  --sidebar-ring: var(--focus-ring);
+  --forest: #7e92ff;
+  --accent-faint: #2b3352;
+  --subtle: #8b8f9c;
+  --hue-green: #67c98a;
+  --hue-red: #ff7b75;
+  --verified: #67c98a;
+  --pending: #e2bc7d;
+  --rejected: #ff7b75;
+  --hold: #e2bc7d;
+  --gold: #e2bc7d;
+  --risk: #ff9d94;
+  --panel: #2e3036;
+  --panel-2: #292b30;
+  --on-tone: #111527;
+  --glow: 0 3px 9px rgb(0 0 0 / 24%), 0 18px 45px -12px rgb(0 0 0 / 40%);
+}
+
+/* ---------- 自定义配色（DIY）· 浅色 ----------
+   用户在「自定义方案」中选主色 --custom-primary / 浅色底 --custom-bg-light / 深色底 --custom-bg-dark，
+   其余 token 全部经 color-mix(in oklab) 从三色实时派生（含回退默认 = Claude 陶土暖纸）。
+   语义域（涨跌/状态/核验）保持固定色相基准，仅主色域随用户选择变化。 */
+:root[data-skin='custom'] {
+  --brand-a: color-mix(in oklab, var(--custom-primary, #b7674c) 88%, white);
+  --brand-b: color-mix(in oklab, var(--custom-primary, #b7674c) 84%, black);
+  --background: var(--custom-bg-light, #f8f6f2);
+  --foreground: color-mix(in oklab, var(--custom-primary, #b7674c) 6%, #26231f);
+  --tsec: color-mix(in oklab, var(--foreground) 64%, var(--background));
+  --card: color-mix(in oklab, var(--background) 60%, white);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--custom-primary, #b7674c);
+  --primary-foreground: #ffffff;
+  --secondary: color-mix(in oklab, var(--background) 88%, #7c756e 12%);
+  --secondary-foreground: var(--tsec);
+  --muted: var(--secondary);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 58%, var(--background));
+  --accent: color-mix(in oklab, var(--background) 80%, #7c756e 20%);
+  --accent-foreground: var(--foreground);
+  --destructive: #b5484b;
+  --border: color-mix(in oklab, var(--background) 80%, #6b6257 20%);
+  --input: color-mix(in oklab, var(--background) 68%, #6b6257 32%);
+  --focus-ring: color-mix(in oklab, var(--custom-primary, #b7674c) 55%, white);
+  --ring: var(--focus-ring);
+  --chart-1: var(--custom-primary, #b7674c);
+  --chart-2: #537160;
+  --chart-3: #996514;
+  --chart-4: #4d7f8e;
+  --chart-5: color-mix(in oklab, var(--foreground) 45%, var(--background));
+  --sidebar: color-mix(in oklab, var(--background) 90%, #6b6257 10%);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: color-mix(in oklab, var(--border) 92%, var(--background));
+  --sidebar-ring: var(--focus-ring);
+  --forest: #537160;
+  --accent-faint: color-mix(in oklab, var(--custom-primary, #b7674c) 13%, white);
+  --subtle: color-mix(in oklab, var(--foreground) 36%, var(--background));
+  --hue-green: #497c5d;
+  --hue-red: #b5484b;
+  --verified: #497c5d;
+  --pending: #96723c;
+  --rejected: #b5484b;
+  --hold: #96723c;
+  --gold: #7e6420;
+  --risk: #b5484b;
+  --panel: var(--card);
+  --panel-2: var(--secondary);
+  --on-tone: #fffefd;
+  --glow: 0 3px 9px rgb(50 40 30 / 5%), 0 18px 45px -12px rgb(50 40 30 / 14%);
+}
+
+/* ---------- 自定义配色（DIY）· 深色（置于浅色之后，双匹配时胜出） ---------- */
+.dark[data-skin='custom'] {
+  --brand-a: color-mix(in oklab, var(--custom-primary, #b7674c) 72%, white);
+  --brand-b: color-mix(in oklab, var(--custom-primary, #b7674c) 82%, black);
+  --background: var(--custom-bg-dark, #25231f);
+  --foreground: #edeae4;
+  --tsec: color-mix(in oklab, var(--foreground) 68%, var(--background));
+  --card: color-mix(in oklab, var(--background) 86%, white);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: color-mix(in oklab, var(--custom-primary, #b7674c) 80%, white);
+  --primary-foreground: color-mix(in oklab, var(--custom-primary, #b7674c) 70%, black);
+  --secondary: var(--card);
+  --secondary-foreground: var(--tsec);
+  --muted: var(--card);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 56%, var(--background));
+  --accent: color-mix(in oklab, var(--background) 76%, white);
+  --accent-foreground: var(--foreground);
+  --destructive: #ff8588;
+  --border: color-mix(in oklab, var(--background) 68%, white);
+  --input: color-mix(in oklab, var(--background) 55%, white);
+  --focus-ring: color-mix(in oklab, var(--custom-primary, #b7674c) 62%, white);
+  --ring: var(--focus-ring);
+  --chart-1: color-mix(in oklab, var(--custom-primary, #b7674c) 78%, white);
+  --chart-2: #9ec5a5;
+  --chart-3: #e2bc7d;
+  --chart-4: #7fa8b5;
+  --chart-5: color-mix(in oklab, var(--foreground) 40%, var(--background));
+  --sidebar: color-mix(in oklab, var(--background) 88%, black);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: color-mix(in oklab, var(--custom-primary, #b7674c) 70%, black);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: color-mix(in oklab, var(--border) 80%, var(--background));
+  --sidebar-ring: var(--focus-ring);
+  --forest: #9ec5a5;
+  --accent-faint: color-mix(in oklab, var(--custom-primary, #b7674c) 24%, var(--background));
+  --subtle: color-mix(in oklab, var(--foreground) 34%, var(--background));
+  --hue-green: #9ec5a5;
+  --hue-red: #ff8588;
+  --verified: #9ec5a5;
+  --pending: #e2bc7d;
+  --rejected: #ff8588;
+  --hold: #e2bc7d;
+  --gold: #e2bc7d;
+  --risk: #ff9d94;
+  --panel: var(--card);
+  --panel-2: color-mix(in oklab, var(--background) 92%, white);
+  --on-tone: color-mix(in oklab, var(--custom-primary, #b7674c) 82%, black);
+  --glow: 0 3px 9px rgb(0 0 0 / 22%), 0 18px 45px -12px rgb(0 0 0 / 38%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  /* V5：衬线中文展示标题（hero h1 / 弹窗标题） */
+  .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.045em;
+  }
+  /* V3.2：键盘焦点始终可见（WCAG 2.4.7）——未内建 ring 的元素回退到 outline */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 28%, transparent);
+  }
+}
+
+/* ---------- 基础组件层（V3：扁平、低装饰、数字优先） ---------- */
+
+/* 数字/审计编号一律等宽对齐（等宽数字仅用于数据，正文为系统无衬线） */
+.tabular,
+.num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* 微标签：小号大写字距标签（V3.2：元数据下限 12px，禁止 10–11px 成为主流） */
+.micro-label {
+  @apply text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground;
+}
+
+/* V5：侧栏分区标签（研究空间 / 项目）——原型 section-label */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--subtle);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* 面板：纯色底 + 1px 低对比边框 + 10px 圆角，默认无阴影 */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.panel-flat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- 表格密度（设置面板 V3.2：data-density，持久化于 localStorage 'mm.density'） ---------- */
+/* 舒适（默认）/ 紧凑：紧凑压缩数据表纵向节奏与报告段落间距，提升单屏信息密度 */
+[data-density='compact'] table td,
+[data-density='compact'] table th {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+[data-density='compact'] .report-md p {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- 动效（仅用于展开、过渡和加载反馈；遵循系统减少动态设置） ---------- */
+
+/* 价格跳动闪烁：方向色一闪（纯色，无辉光） */
+@keyframes flash-bull {
+  0% { color: var(--bull); }
+  100% { color: inherit; }
+}
+@keyframes flash-bear {
+  0% { color: var(--bear); }
+  100% { color: inherit; }
+}
+.flash-up { animation: flash-bull 1.1s ease-out; }
+.flash-down { animation: flash-bear 1.1s ease-out; }
+
+/* 数据刷新闪烁：时间戳更新瞬间待复核色微闪 */
+@keyframes flash-refresh {
+  0% { color: var(--pending); }
+  100% { color: inherit; }
+}
+.flash-refresh { animation: flash-refresh 1.1s ease-out; }
+
+/* 状态点（V3：静态小圆点；呼吸属于装饰动效，已移除） */
+.led {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* 加载中的扫描光带（loading 反馈，允许保留） */
+@keyframes shimmer-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 14%, transparent), transparent);
+  animation: shimmer-slide 1.8s ease-in-out infinite;
+}
+
+/* 打字指示 */
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: typing-dot 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+/* 终端块状光标（等待态 STREAMING ▍） */
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret-blink {
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+/* 分数/关键数值锁定瞬间的微缩放（配合 JS count-up 完成帧） */
+@keyframes score-lock {
+  0% { opacity: 0.35; transform: translateY(2px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.score-lock {
+  animation: score-lock 0.35s ease-out both;
+}
+
+/* 认证全屏页入场（Claude/ChatGPT 式：整页淡入 + 内容列轻微上浮） */
+@keyframes auth-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes auth-rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.auth-enter {
+  animation: auth-fade-in 0.2s ease-out both;
+}
+.auth-enter-card {
+  animation: auth-rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-enter,
+  .auth-enter-card {
+    animation: none;
+  }
+}
+
+
+/* 分数弧刻度 */
+.gauge-ticks {
+  stroke-dasharray: 1 5.1;
+  opacity: 0.35;
+}
+
+/* 辩论厅双方极淡底色（语义侧写，亮度 ≤5%） */
+.chamber-bull-side {
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--bull) 5%, transparent), transparent 60%);
+}
+.chamber-bear-side {
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--bear) 5%, transparent), transparent 60%);
+}
+
+/* 冲突检测警示底纹（静态、克制；配 pending 色边框使用） */
+.conflict-hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--pending) 16%, transparent) 0 5px,
+    transparent 5px 10px
+  );
+}
+
+/* 行情/统计 hairline 表格行的 hover 提示（纯提示，不跳动） */
+.stat-cell {
+  transition: color 0.15s ease;
+}
+.stat-cell:hover .stat-cell__label {
+  color: var(--foreground);
+}
+
+/* 辩论消息流左侧 rail（结构线，非装饰） */
+.chamber-rail {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--border) 90%, transparent) 8%,
+    color-mix(in oklab, var(--border) 90%, transparent) 92%,
+    transparent
+  );
+}
+
+/* ---------- 兼容别名（历史类名保留为无装饰形态，后续组件层逐步清理调用点） ---------- */
+.glow-bull,
+.glow-gold,
+.pipeline-scan,
+.pipeline-dot,
+.tb-grid,
+.tb-noise,
+.tb-field-emerald,
+.tb-field-gold,
+.tb-sem,
+.tb-ghost,
+.tb-rain,
+.tb-heat,
+.tb-vignette,
+.tb-scanline,
+.tb-grid-drift,
+.tb-breathe-a,
+.tb-breathe-b,
+.tb-ghost-flicker,
+.tb-radar-node,
+.tb-rain-track,
+.tb-depth-l,
+.tb-depth-r,
+.tb-tape-dot,
+.ticker-track,
+.brand-anim .brand-node,
+.brand-anim .brand-seat,
+.brand-anim .brand-signal,
+.brand-orbit {
+  animation: none;
+  box-shadow: none;
+  background-image: none;
+  background: transparent;
+}
+.tb-ghost { color: transparent; }
+.text-display-gradient,
+.text-gold-gradient {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: inherit;
+}
+.text-gold-gradient { color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .led,
+  .live-dot,
+  .typing-dot,
+  .caret-blink {
+    animation: none;
+  }
+  .shimmer::after {
+    content: none;
+  }
+  .flash-up,
+  .flash-down,
+  .flash-refresh,
+  .score-lock {
+    animation: none;
+  }
+}
+
+/* 自定义滚动条 */
+.nice-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.nice-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nice-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 28%, transparent);
+  border-radius: 8px;
+}
+.nice-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 48%, transparent);
+}
+
+/* 移动端（≤640px）：隐藏页面滚动条（Claude/ChatGPT App 范式，overlay 滚动条），
+   保留滚动能力；内层 .nice-scroll 滚动条不受影响 */
+@media (max-width: 640px) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* 报告排版（阅读密度：正文 15px / 行高松弛） */
+.report-md h1 { @apply text-2xl font-bold mt-8 mb-4 first:mt-0; }
+.report-md h2 { @apply text-xl font-semibold mt-8 mb-3 border-b border-border pb-2; }
+.report-md h3 { @apply text-lg font-semibold mt-6 mb-2; }
+.report-md p { @apply leading-7 my-3 text-[15px]; }
+.report-md ul { @apply list-disc pl-6 my-3 space-y-1.5 text-[15px]; }
+.report-md ol { @apply list-decimal pl-6 my-3 space-y-1.5 text-[15px]; }
+.report-md table { @apply w-full text-sm border-collapse my-4; }
+.report-md th { @apply border border-border bg-muted/60 px-3 py-2 text-left font-semibold; }
+.report-md td { @apply border border-border px-3 py-2; }
+.report-md blockquote { @apply border-l-4 border-primary/60 pl-4 italic text-muted-foreground my-4; }
+.report-md strong { @apply font-semibold text-foreground; }
+.report-md hr { @apply my-6 border-border; }
+.report-appendix-print { display: none; }
+
+/* print: only report */
+@media print {
+  html, body { background: white !important; }
+  body * { visibility: hidden; }
+  .print-report, .print-report * { visibility: visible; }
+  .print-report {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    background: white !important;
+    color: black !important;
+    padding: 24px;
+  }
+  .print-report * {
+    color: #111 !important;
+    background: transparent !important;
+    border-color: #ccc !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .print-report .report-md h2 { color: black; border-color: #ddd; }
+  .print-report .report-md th { background: #f2f2f2 !important; }
+  .print-report .report-appendix-print { display: block; }
+  .print-report .report-table { overflow: visible; }
+  .print-report .report-md table { table-layout: fixed; }
+  .print-report .report-md th,
+  .print-report .report-md td { overflow-wrap: anywhere; }
+  .no-print { display: none !important; }
+}

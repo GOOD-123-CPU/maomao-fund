@@ -1,7 +1,32 @@
+node_modules/
+.next*/
 .env
 .env.*
 !.env.example
-node_modules/
-.next*/
-*.db*
+.local/
+db/*.db
+db/*.db-*
+db/*.sqlite*
+db/filing-documents/
 *.log
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+upload/
+
+# runtime artifacts (local testing)
+logs/
+dev.log*
+tool-results/
+
+# Private data, archives and credentials
+*.db*
+*.sqlite*
+*.tar
+*.tar.gz
+*.zip
+*.pem
+*.key
+.zscripts/
+agent-ctx/
